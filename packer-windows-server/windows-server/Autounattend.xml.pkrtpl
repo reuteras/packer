@@ -11,6 +11,10 @@
       <UserLocale>en-US</UserLocale>
     </component>
     <component name="Microsoft-Windows-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <DynamicUpdate>
+        <Enable>false</Enable>
+        <WillShowUI>Never</WillShowUI>
+      </DynamicUpdate>
       <DiskConfiguration>
         <Disk wcm:action="add">
           <DiskID>0</DiskID>
@@ -76,9 +80,14 @@
           <Description>Stage the WinRM configuration for the end of Windows Setup</Description>
           <Path><![CDATA[powershell.exe -NoProfile -Command "$ErrorActionPreference = 'Stop'; $cd = Get-CimInstance Win32_LogicalDisk -Filter 'DriveType = 5' | Where-Object VolumeName -eq 'PACKER' | Select-Object -First 1; if (-not $cd) { throw 'Packer answer CD was not found' }; $scripts = Join-Path $env:WINDIR 'Setup\Scripts'; New-Item -ItemType Directory -Path $scripts -Force | Out-Null; Copy-Item (Join-Path ($cd.DeviceID + '\') 'SetupComplete.cmd') -Destination $scripts -Force"]]></Path>
         </RunSynchronousCommand>
-%{ if allow_default_password }
         <RunSynchronousCommand wcm:action="add">
           <Order>2</Order>
+          <Description>Keep the VM at the patch level of the installation ISO</Description>
+          <Path>reg.exe add HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU /v NoAutoUpdate /t REG_DWORD /d 1 /f</Path>
+        </RunSynchronousCommand>
+%{ if allow_default_password }
+        <RunSynchronousCommand wcm:action="add">
+          <Order>3</Order>
           <Description>Allow the repository's default lab password</Description>
           <Path><![CDATA[powershell.exe -NoProfile -Command "$ErrorActionPreference = 'Stop'; $cd = Get-CimInstance Win32_LogicalDisk -Filter 'DriveType = 5' | Where-Object VolumeName -eq 'PACKER' | Select-Object -First 1; if (-not $cd) { throw 'Packer answer CD was not found' }; $policy = Join-Path ($cd.DeviceID + '\') 'LabPasswordPolicy.inf'; $database = Join-Path $env:TEMP 'packer-password.sdb'; & secedit.exe /configure /db $database /cfg $policy /areas SECURITYPOLICY; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }"]]></Path>
         </RunSynchronousCommand>

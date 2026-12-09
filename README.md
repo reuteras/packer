@@ -87,6 +87,11 @@ They install VMware Tools and IIS, check that the default site returns HTTP
 as `Administrator` and open `http://localhost/` in the guest to see the IIS
 welcome page.
 
+The VM stays at the patch level of the ISO. Windows Setup does not download
+updates, and a local policy turns off automatic updates. To patch the VM, run
+`reg delete HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU /v NoAutoUpdate /f`
+in the guest, then use Windows Update.
+
 Packer downloads the x64 English Evaluation ISO from Microsoft and verifies it
 against the SHA-256 pinned for that release. Use VMware Workstation 17.5 or
 later and a current Packer release. Packer also needs `oscdimg` from the
