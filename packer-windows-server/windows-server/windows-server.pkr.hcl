@@ -9,17 +9,27 @@ packer {
 
 variable "iso_url" {
   type        = string
-  description = "Path or URL of the x64 Windows Server Evaluation ISO."
+  description = "Optional path or URL to use instead of the default Evaluation ISO."
+  default     = ""
 }
 
 variable "iso_checksum" {
   type        = string
-  description = "SHA-256 checksum of the ISO, prefixed with sha256:."
+  description = "Optional SHA-256 checksum for replacement media, prefixed with sha256:."
+  default     = ""
 
   validation {
-    condition     = can(regex("^sha256:[0-9a-fA-F]{64}$", var.iso_checksum))
+    condition     = var.iso_checksum == "" || can(regex("^sha256:[0-9a-fA-F]{64}$", var.iso_checksum))
     error_message = "Supply the ISO checksum as sha256: followed by 64 hex digits."
   }
+}
+
+variable "default_iso_url" {
+  type = string
+}
+
+variable "default_iso_checksum" {
+  type = string
 }
 
 variable "administrator_password" {
@@ -49,8 +59,8 @@ locals {
 }
 
 source "vmware-iso" "windows-server" {
-  iso_url              = var.iso_url
-  iso_checksum         = var.iso_checksum
+  iso_url              = coalesce(var.iso_url, var.default_iso_url)
+  iso_checksum         = coalesce(var.iso_checksum, var.default_iso_checksum)
   vm_name              = var.vm_name
   output_directory     = var.vm_name
   guest_os_type        = var.guest_os_type
