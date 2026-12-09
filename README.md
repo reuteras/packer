@@ -78,6 +78,53 @@ Available recipes on Linux (amd64): `packer-debian`: `build-debian`, `packer-kal
 
 Each recipe runs `scripts/build-vm.sh`, which runs `packer init` and `packer build`, moves the VM to the folder set in *defaults.sh*, adds the shared folders, takes a `Secure` snapshot and opens the VM. This mirrors the Windows flow (`build-vm.ps1`), just with `vmrun -T ws` / `vmware` invoked from bash instead of PowerShell.
 
+## Windows Server with IIS on VMware Workstation
+
+The `packer-windows-server` recipes build x64 Windows Server 2022 and 2025
+Standard Evaluation with Desktop Experience on Windows and Linux x64 hosts.
+They install VMware Tools and IIS, check that the default site returns HTTP
+200, then move and open the VM using the Workstation defaults above. Sign in
+as `Administrator` and open `http://localhost/` in the guest to see the IIS
+welcome page.
+
+Use VMware Workstation 17.5 or later, a current Packer release, and the x64
+English ISO for the release you want. Download it from the Microsoft Evaluation
+Center and get its SHA-256 checksum. Packer also needs `oscdimg` from the
+Windows ADK Deployment Tools on Windows, or `xorriso` on Linux, on your PATH
+to create the unattended setup CD. The Workstation installation must include
+the Windows VMware Tools ISO.
+
+- [Windows Server 2022 Evaluation](https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2022)
+- [Windows Server 2025 Evaluation](https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2025)
+
+On Windows (PowerShell 7.2 or later):
+
+```powershell
+cd packer-windows-server
+$env:PKR_VAR_iso_url = 'C:\ISOs\Windows_Server_2025.iso'
+$env:PKR_VAR_iso_checksum = 'sha256:<64 hex digits>'
+$env:PKR_VAR_administrator_password = Read-Host 'VM Administrator password' -MaskInput
+just build-windows-server-2025
+Remove-Item Env:PKR_VAR_administrator_password
+```
+
+On Linux (Bash):
+
+```bash
+cd packer-windows-server
+export PKR_VAR_iso_url=/path/to/Windows_Server_2025.iso
+export PKR_VAR_iso_checksum='sha256:<64 hex digits>'
+read -rsp 'VM Administrator password: ' PKR_VAR_administrator_password
+export PKR_VAR_administrator_password
+just build-windows-server-2025
+unset PKR_VAR_administrator_password
+```
+
+For Windows Server 2022, set the ISO path and checksum for that release and run
+`just build-windows-server-2022`. Use a unique Administrator password with 12
+to 127 printable ASCII characters including uppercase, lowercase, a digit, and
+punctuation. The generated setup CD contains the password during the build.
+
 ## packerconfig.pkr.hcl
 
 My *packerconfig.pkr.hcl* file contains the following.
