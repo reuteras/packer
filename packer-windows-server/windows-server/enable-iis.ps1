@@ -11,5 +11,8 @@ if ($response.StatusCode -ne 200) {
 }
 Write-Output 'IIS default site returned HTTP 200.'
 
-# Keep the current connection for Packer's shutdown command.
+# WinRM allows unencrypted traffic for the build (see SetupComplete.cmd). Do not
+# run it in the finished VM. Changing that setting now would break Packer's
+# shutdown command, so only the startup type changes and the current
+# connection stays usable.
 Set-Service -Name WinRM -StartupType Disabled

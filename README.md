@@ -110,6 +110,10 @@ To choose a stronger password, set `PKR_VAR_administrator_password` before
 running the recipe. Custom passwords must be 12 to 127 printable ASCII
 characters and include uppercase, lowercase, a digit, and punctuation.
 The generated setup CD contains the password during the build.
+WinRM accepts unencrypted traffic during the build because Packer's NTLM
+transport does not encrypt messages. The build disables the WinRM service
+before shutdown. If you start WinRM again, first run
+`Set-Item WSMan:\localhost\Service\AllowUnencrypted $false` in the guest.
 
 To reuse a local copy of the same ISO, set `PKR_VAR_iso_url` to its absolute
 path. For a different ISO of the same release and edition, also set
