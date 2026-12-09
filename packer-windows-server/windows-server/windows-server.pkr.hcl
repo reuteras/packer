@@ -34,10 +34,11 @@ variable "default_iso_checksum" {
 
 variable "administrator_password" {
   type      = string
+  default   = "password"
   sensitive = true
 
   validation {
-    condition     = can(regex("^[ -~]{12,127}$", var.administrator_password)) && can(regex("[A-Z]", var.administrator_password)) && can(regex("[a-z]", var.administrator_password)) && can(regex("[0-9]", var.administrator_password)) && can(regex("[[:punct:]]", var.administrator_password))
+    condition     = var.administrator_password == "password" || (can(regex("^[ -~]{12,127}$", var.administrator_password)) && can(regex("[A-Z]", var.administrator_password)) && can(regex("[a-z]", var.administrator_password)) && can(regex("[0-9]", var.administrator_password)) && can(regex("[[:punct:]]", var.administrator_password)))
     error_message = "Use 12 to 127 printable ASCII characters including uppercase, lowercase, a digit, and punctuation."
   }
 }
@@ -79,10 +80,12 @@ source "vmware-iso" "windows-server" {
   cd_label = "PACKER"
   cd_content = {
     "Autounattend.xml" = templatefile("${path.root}/Autounattend.xml.pkrtpl", {
-      image_name = var.image_name
-      password   = replace(replace(replace(var.administrator_password, "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+      allow_default_password = var.administrator_password == "password"
+      image_name             = var.image_name
+      password               = replace(replace(replace(var.administrator_password, "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
     })
-    "SetupComplete.cmd" = replace(replace(file("${path.root}/SetupComplete.cmd"), "\r\n", "\n"), "\n", "\r\n")
+    "LabPasswordPolicy.inf" = replace(replace(file("${path.root}/LabPasswordPolicy.inf"), "\r\n", "\n"), "\n", "\r\n")
+    "SetupComplete.cmd"     = replace(replace(file("${path.root}/SetupComplete.cmd"), "\r\n", "\n"), "\n", "\r\n")
   }
 
   communicator     = "winrm"

@@ -97,28 +97,19 @@ the Windows VMware Tools ISO.
 - [Windows Server 2022 Evaluation](https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2022)
 - [Windows Server 2025 Evaluation](https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2025)
 
-On Windows (PowerShell 7.2 or later):
+Run either recipe from `packer-windows-server`:
 
-```powershell
-cd packer-windows-server
-$env:PKR_VAR_administrator_password = Read-Host 'VM Administrator password' -MaskInput
+```text
+just build-windows-server-2022
 just build-windows-server-2025
-Remove-Item Env:PKR_VAR_administrator_password
 ```
 
-On Linux (Bash):
-
-```bash
-cd packer-windows-server
-read -rsp 'VM Administrator password: ' PKR_VAR_administrator_password
-export PKR_VAR_administrator_password
-just build-windows-server-2025
-unset PKR_VAR_administrator_password
-```
-
-For Windows Server 2022, run `just build-windows-server-2022`. Use a unique
-Administrator password with 12 to 127 printable ASCII characters including
-uppercase, lowercase, a digit, and punctuation. The generated setup CD contains the password during the build.
+Sign in as `Administrator` with the default password `password`. Windows
+Setup relaxes the guest's local password policy when this password is used.
+To choose a stronger password, set `PKR_VAR_administrator_password` before
+running the recipe. Custom passwords must be 12 to 127 printable ASCII
+characters and include uppercase, lowercase, a digit, and punctuation.
+The generated setup CD contains the password during the build.
 
 To reuse a local copy of the same ISO, set `PKR_VAR_iso_url` to its absolute
 path. For a different ISO of the same release and edition, also set
