@@ -94,10 +94,22 @@ in the guest, then use Windows Update.
 
 Packer downloads the x64 English Evaluation ISO from Microsoft and verifies it
 against the SHA-256 pinned for that release. Use VMware Workstation 17.5 or
-later and a current Packer release. Packer also needs `oscdimg` from the
-Windows ADK Deployment Tools on Windows, or `xorriso` on Linux, on your PATH
-to create the unattended setup CD. The Workstation installation must include
+later and a current Packer release. The Workstation installation must include
 the Windows VMware Tools ISO.
+
+Under EFI the Windows ISO waits for "Press any key to boot from CD or DVD",
+and Packer's key presses do not reach that prompt. Before each build the
+scripts therefore make a copy of the ISO that boots with Microsoft's
+`efisys_noprompt.bin` instead, and cache it as `packer_cache/*-noprompt.iso`
+(about 8 GB). The first build installs the tools for this if they are missing:
+
+- Windows: `oscdimg` from the Windows ADK Deployment Tools, installed with
+  `winget install Microsoft.WindowsADK` (Windows asks for administrator rights).
+- Linux: `7z` and `genisoimage`, installed with `apt-get` or `dnf` through `sudo`.
+  Packer also needs `xorriso` on your PATH to create the unattended setup CD.
+
+The VM runs headless during the build. Open its `.vmx` in the
+`packer-windows-server/windows-server` folder in Workstation to watch the install.
 
 - [Windows Server 2022 Evaluation](https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2022)
 - [Windows Server 2025 Evaluation](https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2025)

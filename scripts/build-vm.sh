@@ -4,17 +4,19 @@
 #   ../scripts/build-vm.sh debian debian Debian_64-bit
 set -euo pipefail
 
-if [[ $# -ne 3 ]]; then
-    echo "Usage: $0 <base> <conf> <vm_dir_name>" >&2
+if [[ $# -lt 3 || $# -gt 4 || ( $# -eq 4 && "$4" != "--no-prompt-iso" ) ]]; then
+    echo "Usage: $0 <base> <conf> <vm_dir_name> [--no-prompt-iso]" >&2
     echo "  base:        variables-<base>.pkr.hcl" >&2
     echo "  conf:        folder and <conf>.pkr.hcl" >&2
     echo "  vm_dir_name: vm_name in the packer template" >&2
+    echo "  --no-prompt-iso: boot a Windows ISO copy without \"Press any key\"" >&2
     exit 1
 fi
 
 BASE="$1"
 CONF="$2"
 VM_DIR_NAME="$3"
+NO_PROMPT_ISO="${4:-}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=/dev/null
@@ -31,8 +33,15 @@ if [[ ! -d "$VM_DIR" ]]; then
 fi
 
 pushd "$CONF" > /dev/null
+VAR_FILES=(-var-file "../variables-$BASE.pkr.hcl")
+if [[ -n "$NO_PROMPT_ISO" ]]; then
+    # shellcheck source=windows-iso.sh
+    source "$SCRIPT_DIR/windows-iso.sh"
+    ISO_VARS="$(new_noprompt_iso "../variables-$BASE.pkr.hcl" "$PACKER_CACHE_DIR")"
+    VAR_FILES+=(-var-file "$ISO_VARS")
+fi
 packer init "$CONF.pkr.hcl"
-packer build -force -var-file "../variables-$BASE.pkr.hcl" "$CONF.pkr.hcl"
+packer build -force "${VAR_FILES[@]}" "$CONF.pkr.hcl"
 if [[ ! -d "$VM_DIR_NAME" ]]; then
     echo "Packer finished but ./$VM_DIR_NAME was not created." >&2
     popd > /dev/null
