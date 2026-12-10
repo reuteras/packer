@@ -43,6 +43,17 @@ variable "administrator_password" {
   }
 }
 
+variable "vmware_tools_iso" {
+  type        = string
+  description = "Optional path to the Windows VMware Tools ISO on the host. Defaults to the one installed with Workstation."
+  default     = ""
+}
+
+locals {
+  # Where Workstation installs the Windows VMware Tools ISO on Windows and Linux hosts.
+  workstation_tools_iso = fileexists("C:/Program Files (x86)/VMware/VMware Workstation/windows.iso") ? "C:/Program Files (x86)/VMware/VMware Workstation/windows.iso" : "/usr/lib/vmware/isoimages/windows.iso"
+}
+
 variable "vm_name" {
   type = string
 }
@@ -53,10 +64,6 @@ variable "guest_os_type" {
 
 variable "image_name" {
   type = string
-}
-
-locals {
-  tools_iso = "C:/Windows/Temp/windows-tools.iso"
 }
 
 source "vmware-iso" "windows-server" {
@@ -95,25 +102,27 @@ source "vmware-iso" "windows-server" {
     "specialize.ps1"        = replace(replace(file("${path.root}/specialize.ps1"), "\r\n", "\n"), "\n", "\r\n")
   }
 
-  communicator     = "winrm"
-  winrm_username   = "Administrator"
-  winrm_password   = var.administrator_password
-  winrm_use_ntlm   = true
-  winrm_timeout    = "2h"
-  shutdown_command = "shutdown.exe /s /t 15 /f /d p:4:1"
+  communicator   = "winrm"
+  winrm_username = "Administrator"
+  winrm_password = var.administrator_password
+  winrm_use_ntlm = true
+  winrm_timeout  = "2h"
+  # Connect once to see that Setup has finished, then reconnect after any WinRM
+  # service restarts at the end of Windows Setup have settled.
+  pause_before_connecting = "1m"
+  shutdown_command        = "shutdown.exe /s /t 15 /f /d p:4:1"
 
-  tools_mode          = "upload"
-  tools_upload_flavor = "windows"
-  tools_upload_path   = local.tools_iso
-  snapshot_name       = "Installed"
+  # Attach the VMware Tools ISO as a CD; uploading 110 MB over WinRM takes far too long.
+  tools_mode        = "attach"
+  tools_source_path = coalesce(var.vmware_tools_iso, local.workstation_tools_iso)
+  snapshot_name     = "Installed"
 }
 
 build {
   sources = ["source.vmware-iso.windows-server"]
 
   provisioner "powershell" {
-    environment_vars = ["VMWARE_TOOLS_ISO=${local.tools_iso}"]
-    script           = "${path.root}/install-vmware-tools.ps1"
+    script = "${path.root}/install-vmware-tools.ps1"
   }
 
   provisioner "windows-restart" {
