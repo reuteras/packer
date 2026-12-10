@@ -132,6 +132,10 @@ transport does not encrypt messages. The build disables the WinRM service
 before shutdown. If you start WinRM again, first run
 `Set-Item WSMan:\localhost\Service\AllowUnencrypted $false` in the guest.
 
+The keyboard layout defaults to Swedish, both in Windows Setup and in the
+installed system. To use another layout, set `PKR_VAR_keyboard_layout` to its
+input locale, for example `en-US`.
+
 To reuse a local copy of the same ISO, set `PKR_VAR_iso_url` to its absolute
 path. For a different ISO of the same release and edition, also set
 `PKR_VAR_iso_checksum` to its SHA-256 in `sha256:<64 hex digits>` format.
