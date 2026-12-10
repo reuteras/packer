@@ -1,0 +1,22 @@
+set windows-shell := ["pwsh", "-NoLogo", "-NoProfile", "-Command"]
+
+default:
+    @just --list
+
+# Build and install Windows Server 2022 with IIS on VMware Workstation
+[windows]
+build-windows-server-2022:
+    pwsh -NoProfile -ExecutionPolicy Bypass -File ../scripts/build-vm.ps1 -Base windows-server-2022 -Conf windows-server -VmDirName Windows_Server_2022_64-bit
+
+[linux]
+build-windows-server-2022:
+    ../scripts/build-vm.sh windows-server-2022 windows-server Windows_Server_2022_64-bit
+
+# Build and install Windows Server 2025 with IIS on VMware Workstation
+[windows]
+build-windows-server-2025:
+    pwsh -NoProfile -ExecutionPolicy Bypass -File ../scripts/build-vm.ps1 -Base windows-server-2025 -Conf windows-server -VmDirName Windows_Server_2025_64-bit
+
+[linux]
+build-windows-server-2025:
+    ../scripts/build-vm.sh windows-server-2025 windows-server Windows_Server_2025_64-bit

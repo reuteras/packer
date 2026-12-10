@@ -78,6 +78,52 @@ Available recipes on Linux (amd64): `packer-debian`: `build-debian`, `packer-kal
 
 Each recipe runs `scripts/build-vm.sh`, which runs `packer init` and `packer build`, moves the VM to the folder set in *defaults.sh*, adds the shared folders, takes a `Secure` snapshot and opens the VM. This mirrors the Windows flow (`build-vm.ps1`), just with `vmrun -T ws` / `vmware` invoked from bash instead of PowerShell.
 
+## Windows Server with IIS on VMware Workstation
+
+The `packer-windows-server` recipes build x64 Windows Server 2022 and 2025
+Standard Evaluation with Desktop Experience on Windows and Linux x64 hosts.
+They install VMware Tools and IIS, check that the default site returns HTTP
+200, then move and open the VM using the Workstation defaults above. Sign in
+as `Administrator` and open `http://localhost/` in the guest to see the IIS
+welcome page.
+
+The VM stays at the patch level of the ISO. Windows Setup does not download
+updates, and a local policy turns off automatic updates. To patch the VM, run
+`reg delete HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU /v NoAutoUpdate /f`
+in the guest, then use Windows Update.
+
+Packer downloads the x64 English Evaluation ISO from Microsoft and verifies it
+against the SHA-256 pinned for that release. Use VMware Workstation 17.5 or
+later and a current Packer release. Packer also needs `oscdimg` from the
+Windows ADK Deployment Tools on Windows, or `xorriso` on Linux, on your PATH
+to create the unattended setup CD. The Workstation installation must include
+the Windows VMware Tools ISO.
+
+- [Windows Server 2022 Evaluation](https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2022)
+- [Windows Server 2025 Evaluation](https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2025)
+
+Run either recipe from `packer-windows-server`:
+
+```text
+just build-windows-server-2022
+just build-windows-server-2025
+```
+
+Sign in as `Administrator` with the default password `password`. Windows
+Setup relaxes the guest's local password policy when this password is used.
+To choose a stronger password, set `PKR_VAR_administrator_password` before
+running the recipe. Custom passwords must be 12 to 127 printable ASCII
+characters and include uppercase, lowercase, a digit, and punctuation.
+The generated setup CD contains the password during the build.
+WinRM accepts unencrypted traffic during the build because Packer's NTLM
+transport does not encrypt messages. The build disables the WinRM service
+before shutdown. If you start WinRM again, first run
+`Set-Item WSMan:\localhost\Service\AllowUnencrypted $false` in the guest.
+
+To reuse a local copy of the same ISO, set `PKR_VAR_iso_url` to its absolute
+path. For a different ISO of the same release and edition, also set
+`PKR_VAR_iso_checksum` to its SHA-256 in `sha256:<64 hex digits>` format.
+
 ## packerconfig.pkr.hcl
 
 My *packerconfig.pkr.hcl* file contains the following.
