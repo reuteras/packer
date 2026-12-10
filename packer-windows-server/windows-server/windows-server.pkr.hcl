@@ -43,6 +43,12 @@ variable "administrator_password" {
   }
 }
 
+variable "keyboard_layout" {
+  type        = string
+  description = "Input locale for Windows Setup and the installed system, such as sv-SE or en-US."
+  default     = "sv-SE"
+}
+
 variable "vmware_tools_iso" {
   type        = string
   description = "Optional path to the Windows VMware Tools ISO on the host. Defaults to the one installed with Workstation."
@@ -95,6 +101,7 @@ source "vmware-iso" "windows-server" {
     "Autounattend.xml" = templatefile("${path.root}/Autounattend.xml.pkrtpl", {
       allow_default_password = var.administrator_password == "password"
       image_name             = var.image_name
+      keyboard_layout        = var.keyboard_layout
       password               = replace(replace(replace(var.administrator_password, "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
     })
     "LabPasswordPolicy.inf" = replace(replace(file("${path.root}/LabPasswordPolicy.inf"), "\r\n", "\n"), "\n", "\r\n")
