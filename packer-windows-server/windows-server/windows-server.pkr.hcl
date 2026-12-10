@@ -9,7 +9,7 @@ packer {
 
 variable "iso_url" {
   type        = string
-  description = "Optional path or URL to use instead of the default Evaluation ISO."
+  description = "Path or URL to use instead of the default Evaluation ISO. The build scripts set it to a copy that boots without \"Press any key\"."
   default     = ""
 }
 
@@ -74,8 +74,14 @@ source "vmware-iso" "windows-server" {
   cdrom_adapter_type   = "sata"
   network              = "nat"
   network_adapter_type = "e1000e"
-  boot_wait            = "3s"
-  boot_command         = ["<enter><wait><enter><wait><enter>"]
+  # On Windows hosts "vmrun start ... gui" launches the Workstation GUI, which
+  # inherits vmrun's output pipe, so Packer hangs at "Powering on virtual
+  # machine". Start headless; open the VM in Workstation to watch the install.
+  headless = true
+
+  # Packer's key presses do not reach the "Press any key to boot from CD or DVD"
+  # prompt under EFI. The build scripts (-NoPromptIso / --no-prompt-iso) pass a
+  # copy of the ISO that boots without it, so no boot command is needed.
 
   cd_label = "PACKER"
   cd_content = {
@@ -86,6 +92,7 @@ source "vmware-iso" "windows-server" {
     })
     "LabPasswordPolicy.inf" = replace(replace(file("${path.root}/LabPasswordPolicy.inf"), "\r\n", "\n"), "\n", "\r\n")
     "SetupComplete.cmd"     = replace(replace(file("${path.root}/SetupComplete.cmd"), "\r\n", "\n"), "\n", "\r\n")
+    "specialize.ps1"        = replace(replace(file("${path.root}/specialize.ps1"), "\r\n", "\n"), "\n", "\r\n")
   }
 
   communicator     = "winrm"

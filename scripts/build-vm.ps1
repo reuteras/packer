@@ -4,7 +4,8 @@
 param(
     [Parameter(Mandatory)][string]$Base,       # variables-<Base>.pkr.hcl
     [Parameter(Mandatory)][string]$Conf,       # folder and <Conf>.pkr.hcl
-    [Parameter(Mandatory)][string]$VmDirName   # vm_name in the packer template
+    [Parameter(Mandatory)][string]$VmDirName,  # vm_name in the packer template
+    [switch]$NoPromptIso                       # boot a Windows ISO copy without "Press any key"
 )
 
 . (Join-Path $PSScriptRoot "vmware-lib.ps1")
@@ -19,8 +20,13 @@ if (-not (Test-Path $VM_DIR)) {
 
 Push-Location $Conf
 try {
+    $varFiles = @("-var-file", "../variables-$Base.pkr.hcl")
+    if ($NoPromptIso) {
+        . (Join-Path $PSScriptRoot "windows-iso.ps1")
+        $varFiles += @("-var-file", (New-NoPromptIso "../variables-$Base.pkr.hcl" $env:PACKER_CACHE_DIR))
+    }
     Invoke-Native "packer" @("init", "$Conf.pkr.hcl")
-    Invoke-Native "packer" @("build", "-force", "-var-file", "../variables-$Base.pkr.hcl", "$Conf.pkr.hcl")
+    Invoke-Native "packer" (@("build", "-force") + $varFiles + @("$Conf.pkr.hcl"))
     if (-not (Test-Path $VmDirName)) {
         throw "Packer finished but ./$VmDirName was not created."
     }
