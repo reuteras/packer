@@ -64,7 +64,7 @@ source "qemu" "ubuntu-2404" {
   accelerator  = "hvf"
 
   efi_firmware_code = "/opt/homebrew/share/qemu/edk2-aarch64-code.fd"
-  efi_firmware_vars = "/opt/homebrew/share/qemu/edk2-arm-vars.fd"
+  efi_firmware_vars = "/opt/homebrew/share/qemu/edk2-aarch64-vars.fd"
 
   boot_command = [
     "c<wait>",
