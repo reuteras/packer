@@ -69,7 +69,8 @@ source "qemu" "debian" {
   boot_command = [
     "c<wait5>",
     "linux /install.a64/vmlinuz ",
-    "auto=true ",
+    # Match the Debian ISO's automated install entry before the preseed loads.
+    "auto=true priority=critical ",
     "language=en ",
     "country=SE ",
     "locale=en_US.UTF-8 ",
