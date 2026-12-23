@@ -3,7 +3,8 @@
 # Delete unneeded files.
 rm -f "$HOME"/*.sh
 rm -f "$HOME"/examples.desktop
-rm -f /tmp/remnux-tools.log
+# remnux-tools logs to ~/.cache of the build user (/tmp in older versions).
+rm -f /home/*/.cache/remnux-tools.log /tmp/remnux-tools.log
 
 # Remove unneeded packages
 apt-get remove -y gnome-initial-setup
