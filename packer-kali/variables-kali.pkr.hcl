@@ -4,5 +4,5 @@
 headless          = "true"
 ssh_username      = "kali"
 ssh_password      = "password"
-iso_checksum_kali = "db9cbed33edb45727d16911813c2434fcd1419585007884153be22a03b30ec2f"
-iso_urls_kali     = ["https://kali.download/base-images/kali-2026.3/kali-linux-2026.3-installer-amd64.iso"]
+iso_checksum_kali = "d5adef136e9d94ab207dd4d12418907b839692ceb759516cd2eeb65bef7da56e"
+iso_urls_kali     = ["https://kali.download/base-images/kali-2026.4/kali-linux-2026.4-installer-amd64.iso"]
