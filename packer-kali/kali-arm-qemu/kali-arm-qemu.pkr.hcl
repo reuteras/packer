@@ -92,7 +92,8 @@ source "qemu" "kali" {
     "initrd /install.a64/initrd.gz<enter><wait2>",
     "boot<enter>"
   ]
-  boot_wait = "30s"
+  boot_wait         = "15s"
+  boot_key_interval = "20ms"
 
   disk_size       = var.disk_size
   disk_interface  = "virtio"
