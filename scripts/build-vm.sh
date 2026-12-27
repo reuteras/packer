@@ -41,7 +41,7 @@ if [[ -n "$NO_PROMPT_ISO" ]]; then
     VAR_FILES+=(-var-file "$ISO_VARS")
 fi
 packer init "$CONF.pkr.hcl"
-packer build -force "${VAR_FILES[@]}" "$CONF.pkr.hcl"
+packer build -timestamp-ui -force "${VAR_FILES[@]}" "$CONF.pkr.hcl"
 if [[ ! -d "$VM_DIR_NAME" ]]; then
     echo "Packer finished but ./$VM_DIR_NAME was not created." >&2
     popd > /dev/null

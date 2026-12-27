@@ -26,7 +26,7 @@ try {
         $varFiles += @("-var-file", (New-NoPromptIso "../variables-$Base.pkr.hcl" $env:PACKER_CACHE_DIR))
     }
     Invoke-Native "packer" @("init", "$Conf.pkr.hcl")
-    Invoke-Native "packer" (@("build", "-force") + $varFiles + @("$Conf.pkr.hcl"))
+    Invoke-Native "packer" (@("build", "-timestamp-ui", "-force") + $varFiles + @("$Conf.pkr.hcl"))
     if (-not (Test-Path $VmDirName)) {
         throw "Packer finished but ./$VmDirName was not created."
     }
