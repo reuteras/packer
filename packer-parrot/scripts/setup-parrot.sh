@@ -3,12 +3,12 @@ set -euo pipefail
 
 export DEBIAN_FRONTEND=noninteractive
 
-keyring_deb="$(mktemp)"
-trap 'rm -f "$keyring_deb"' EXIT
+keyring="$(mktemp)"
+trap 'rm -f "$keyring"' EXIT
 curl --fail --silent --show-error --location \
-    https://deb.parrot.sh/parrot/pool/main/p/parrot-archive-keyring/parrot-archive-keyring_2024.12_all.deb \
-    --output "$keyring_deb"
-dpkg -i "$keyring_deb"
+    https://deb.parrot.sh/parrot/misc/parrotsec.gpg --output "$keyring"
+# The upstream key may be published as an ASCII-armored file.
+gpg --batch --yes --dearmor --output /usr/share/keyrings/parrot-bootstrap.gpg "$keyring"
 
 # Bootstrap APT before parrot-core installs the distribution configuration.
 cat > /etc/apt/sources.list.d/parrot-bootstrap.sources <<'EOF'
@@ -16,7 +16,7 @@ Types: deb
 URIs: https://deb.parrot.sh/parrot/
 Suites: echo
 Components: main contrib non-free non-free-firmware
-Signed-By: /usr/share/keyrings/parrot-archive-keyring.gpg
+Signed-By: /usr/share/keyrings/parrot-bootstrap.gpg
 EOF
 
 cat > /etc/apt/preferences.d/parrot-bootstrap <<'EOF'
@@ -27,7 +27,8 @@ EOF
 
 apt-get update
 apt-get -y -o Dpkg::Options::=--force-confold --allow-downgrades install parrot-core parrot-archive-keyring base-files/echo
-rm /etc/apt/sources.list.d/parrot-bootstrap.sources /etc/apt/preferences.d/parrot-bootstrap
+rm /etc/apt/sources.list.d/parrot-bootstrap.sources /etc/apt/preferences.d/parrot-bootstrap \
+    /usr/share/keyrings/parrot-bootstrap.gpg
 
 apt-get update
 apt-get -y -o Dpkg::Options::=--force-confold install \
