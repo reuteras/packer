@@ -24,6 +24,7 @@ Available recipes (run `just --list` in a folder to see them):
 
 - packer-debian: `build-debian-arm-qemu`, `build-arkime-arm-qemu`, `build-malcolm-arm-qemu`
 - packer-kali: `build-kali-arm-qemu`
+- packer-parrot: `build-parrot-arm-qemu`
 - packer-ubuntu: `build-ubuntu-2404-arm-qemu`, `build-remnux-arm-qemu`, `build-sift-arm-qemu`
 
 Each build ends with `scripts/qcow2-to-fusion.sh`, which converts the disk to VMDK, writes a `.vmx` and takes an `Installed` snapshot. `just install` moves the VM to `~/Virtual Machines.localized` and opens it in Fusion.
@@ -53,7 +54,7 @@ cd packer-debian
 just build-debian
 ```
 
-Available recipes on Windows (amd64): `packer-debian`: `build-debian`, `packer-kali`: `build-kali`, `packer-ubuntu`: `build-ubuntu-2404`, `build-remnux`, `build-sift`.
+Available recipes on Windows (amd64): `packer-debian`: `build-debian`, `packer-kali`: `build-kali`, `packer-parrot`: `build-parrot`, `packer-ubuntu`: `build-ubuntu-2404`, `build-remnux`, `build-sift`.
 
 Each recipe runs `scripts/build-vm.ps1`, which runs `packer init` and `packer build`, moves the VM to the folder set in *defaults.ps1*, adds the shared folders, takes a `Secure` snapshot and opens the VM.
 
@@ -76,9 +77,11 @@ cd packer-debian
 just build-debian
 ```
 
-Available recipes on Linux (amd64): `packer-debian`: `build-debian`, `packer-kali`: `build-kali`, `packer-ubuntu`: `build-ubuntu-2404`, `build-remnux`, `build-sift`.
+Available recipes on Linux (amd64): `packer-debian`: `build-debian`, `packer-kali`: `build-kali`, `packer-parrot`: `build-parrot`, `packer-ubuntu`: `build-ubuntu-2404`, `build-remnux`, `build-sift`.
 
 Each recipe runs `scripts/build-vm.sh`, which runs `packer init` and `packer build`, moves the VM to the folder set in *defaults.sh*, adds the shared folders, takes a `Secure` snapshot and opens the VM. This mirrors the Windows flow (`build-vm.ps1`), just with `vmrun -T ws` / `vmware` invoked from bash instead of PowerShell.
+
+See the [Parrot Linux build notes](packer-parrot/README.md) for the install method and guest credentials.
 
 ## Windows Server with IIS on VMware Workstation
 
