@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>packer</title>
+  <rect width="512" height="512" fill="#8a5a14"/>
+  <rect x="164" y="72" width="184" height="140" rx="14" fill="#ffffff"/>
+  <rect x="186" y="94" width="140" height="96" rx="6" fill="#8a5a14"/>
+  <path d="M96 232 H416 V432 H96 Z" fill="#f3cf8a"/>
+  <path d="M96 232 L44 300 L116 324 L164 232 Z M416 232 L468 300 L396 324 L348 232 Z" fill="#ffffff"/>
+</svg>
