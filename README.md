@@ -1,5 +1,7 @@
 # Packer
 
+<img src="assets/logo.png" alt="packer icon" width="96">
+
 This repo contains scripts and configuration to build virtual machines on macOS, Windows and Linux with the help of packer and VMware. At the moment I don't have a macOS machine with an Intel processor so those scripts are not tested.
 
 ## Instructions on macOS (Apple Silicon)
