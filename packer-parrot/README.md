@@ -2,7 +2,8 @@
 
 Both targets install Debian 13 from a checksummed netinst ISO and add Parrot
 Echo packages from the signed Parrot APT archive. They build a KDE desktop
-with VMware guest tools and SSH.
+with the full Parrot tool set (`parrot-tools-full`), VMware guest tools and
+SSH.
 
 | Guest | Host | Recipe |
 | --- | --- | --- |

@@ -1,4 +1,4 @@
-# shellcheck shell=bash
+#!/usr/bin/env bash
 # Make a copy of a Windows installation ISO that boots without "Press any key to
 # boot from CD or DVD". Packer cannot reliably answer that prompt under EFI, so
 # the Windows Server builds boot this copy instead.
