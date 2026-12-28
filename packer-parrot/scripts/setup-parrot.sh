@@ -2,6 +2,10 @@
 set -euo pipefail
 
 export DEBIAN_FRONTEND=noninteractive
+# Packer runs this with sudo -E, which keeps the build user's HOME. Package
+# scripts such as the KDE sycoca trigger would then create a root-owned
+# ~/.cache, which leaves the Plasma application menu empty.
+export HOME=/root
 
 keyring="$(mktemp)"
 trap 'rm -f "$keyring"' EXIT
@@ -32,6 +36,7 @@ rm /etc/apt/sources.list.d/parrot-bootstrap.sources /etc/apt/preferences.d/parro
 
 apt-get update
 apt-get -y -o Dpkg::Options::=--force-confold install \
-    parrot-interface parrot-desktop-kde network-manager open-vm-tools open-vm-tools-desktop
+    parrot-interface parrot-desktop-kde parrot-tools-full \
+    network-manager open-vm-tools open-vm-tools-desktop
 systemctl enable NetworkManager.service
 grep -qx 'ID=parrot' /etc/os-release
