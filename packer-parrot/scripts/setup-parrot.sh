@@ -39,4 +39,10 @@ apt-get -y -o Dpkg::Options::=--force-confold install \
     parrot-interface parrot-desktop-kde parrot-tools-full \
     network-manager open-vm-tools open-vm-tools-desktop
 systemctl enable NetworkManager.service
+
+# Ship a fully patched VM: the netinst base and the Parrot packages above may
+# lag behind the archive.
+apt-get update
+apt-get -y -o Dpkg::Options::=--force-confold dist-upgrade
+
 grep -qx 'ID=parrot' /etc/os-release
