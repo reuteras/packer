@@ -1,7 +1,7 @@
-#!/bin/bash
+#!/bin/bash -eux
 
-cd /home/user || exit
+cd /home/user
 git clone https://github.com/reuteras/malir.git
-cd malir || exit
+cd malir
 ./install.sh
 ./tools.sh
