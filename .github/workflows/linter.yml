@@ -57,12 +57,34 @@ jobs:
           VALIDATE_SHELL_SHFMT: false
           VALIDATE_SPELL_CODESPELL: false
 
+  # Checks the syntax and settings of every Packer template; builds nothing.
+  packer-validate:
+    name: Packer validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Packer
+        uses: hashicorp/setup-packer@ce93c3c08a6c2ff2275bf4b54ff0d9a75f6c9789 # v3.4.0
+        with:
+          version: "1.16.3"
+
+      - name: Validate templates
+        env:
+          PACKER_GITHUB_API_TOKEN: ${{ github.token }}
+        run: bin/validate.sh
+
   # The required check (ruleset required-checks) that Dependabot auto-merge
   # waits for; see dev-docs docs/github.md.
   checks-passed:
     name: Checks passed
     if: always()
-    needs: [build]
+    needs: [build, packer-validate]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
