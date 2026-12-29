@@ -4,7 +4,7 @@ autoinstall:
   drivers:
     install: false
   identity:
-    hostname: siftworkstation
+    hostname: ${hostname}
     password: $6$oh9SNPW76ki2qlW0$pPYtUWXBDhQ3UXhbMlCf003qbxNJ.GZuQDFjRjKHn4dWuakCOcUQPUg7SISkY2wO.yZ.3LVR0OKMwvPIw/ynv1
     realname: Malware
     username: malware

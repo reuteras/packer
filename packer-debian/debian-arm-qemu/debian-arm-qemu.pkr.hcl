@@ -57,6 +57,18 @@ variable "vm_name" {
   default = "Debian_64-bit"
 }
 
+variable "installer_args" {
+  type        = string
+  description = "Kernel arguments that start the automated installation."
+  default     = "auto=true"
+}
+
+variable "user_scripts" {
+  type        = list(string)
+  description = "Scripts to run as the build user before the desktop setup."
+  default     = []
+}
+
 source "qemu" "debian" {
   qemu_binary  = "../../scripts/qemu-arm64-wrapper.sh"
   machine_type = "virt"
@@ -69,7 +81,7 @@ source "qemu" "debian" {
   boot_command = [
     "c<wait5>",
     "linux /install.a64/vmlinuz ",
-    "auto=true ",
+    "${var.installer_args} ",
     "language=en ",
     "country=SE ",
     "locale=en_US.UTF-8 ",
@@ -133,11 +145,11 @@ build {
   }
 
   provisioner "shell" {
-    execute_command = "echo '${var.ssh_password}' | {{ .Vars }} bash '{{ .Path }}'"
-    scripts = [
+    execute_command = "{{ .Vars }} bash '{{ .Path }}'"
+    scripts = concat(var.user_scripts, [
       "../scripts/setup-debian-desktop.sh",
       "../../scripts/user-setup.sh"
-    ]
+    ])
   }
 
   provisioner "shell" {

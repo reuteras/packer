@@ -5,6 +5,7 @@ param(
     [Parameter(Mandatory)][string]$Base,       # variables-<Base>.pkr.hcl
     [Parameter(Mandatory)][string]$Conf,       # folder and <Conf>.pkr.hcl
     [Parameter(Mandatory)][string]$VmDirName,  # vm_name in the packer template
+    [string]$Variant,                          # also use <Conf>/<Variant>.pkrvars.hcl
     [switch]$NoPromptIso                       # boot a Windows ISO copy without "Press any key"
 )
 
@@ -21,6 +22,9 @@ if (-not (Test-Path $VM_DIR)) {
 Push-Location $Conf
 try {
     $varFiles = @("-var-file", "../variables-$Base.pkr.hcl")
+    if ($Variant) {
+        $varFiles += @("-var-file", "$Variant.pkrvars.hcl")
+    }
     if ($NoPromptIso) {
         . (Join-Path $PSScriptRoot "windows-iso.ps1")
         $varFiles += @("-var-file", (New-NoPromptIso "../variables-$Base.pkr.hcl" $env:PACKER_CACHE_DIR))

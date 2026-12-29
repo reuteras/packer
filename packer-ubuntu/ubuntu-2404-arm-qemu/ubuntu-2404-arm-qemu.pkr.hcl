@@ -57,6 +57,18 @@ variable "vm_name" {
   default = "Ubuntu_24.04_64-bit_arm"
 }
 
+variable "root_scripts" {
+  type        = list(string)
+  description = "Scripts to run as root after the base setup."
+  default     = ["../scripts/gui.sh"]
+}
+
+variable "user_scripts" {
+  type        = list(string)
+  description = "Scripts to run as the build user after root_scripts."
+  default     = ["../scripts/act-clean-ubuntu_2404.sh"]
+}
+
 source "qemu" "ubuntu-2404" {
   qemu_binary  = "../../scripts/qemu-arm64-wrapper.sh"
   machine_type = "virt"
@@ -86,7 +98,10 @@ source "qemu" "ubuntu-2404" {
 
   net_device = "virtio-net"
 
-  http_directory = "http"
+  http_content = {
+    "/meta-data" = ""
+    "/user-data" = templatefile("${path.root}/user-data.pkrtpl", { hostname = var.hostname })
+  }
 
   iso_checksum = var.iso_checksum_ubuntu_2404_arm
   iso_urls     = var.iso_urls_ubuntu_2404_arm
@@ -118,20 +133,19 @@ build {
   sources = ["source.qemu.ubuntu-2404"]
 
   provisioner "shell" {
-    execute_command = "echo '${var.ssh_password}' | {{ .Vars }} sudo -S -E bash '{{ .Path }}'"
-    scripts = [
+    environment_vars = ["SIFT_USER=${var.ssh_username}"]
+    execute_command  = "echo '${var.ssh_password}' | {{ .Vars }} sudo -S -E bash '{{ .Path }}'"
+    scripts = concat([
       "../scripts/setup.sh",
-      "../scripts/disable_ipv6.sh",
-      "../scripts/gui.sh"
-    ]
+      "../scripts/disable_ipv6.sh"
+    ], var.root_scripts)
   }
 
   provisioner "shell" {
     execute_command = "{{ .Vars }} bash '{{ .Path }}'"
-    scripts = [
-      "../scripts/act-clean-ubuntu_2404.sh",
+    scripts = concat(var.user_scripts, [
       "../../scripts/user-setup.sh"
-    ]
+    ])
   }
 
   provisioner "shell" {
