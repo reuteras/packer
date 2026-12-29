@@ -79,12 +79,33 @@ jobs:
           PACKER_GITHUB_API_TOKEN: ${{ github.token }}
         run: bin/validate.sh
 
+  # Unit tests for the scripts that update the pinned versions (tests/*.bats).
+  # They stub curl, gpg and gh, so nothing reaches the network.
+  bats:
+    name: bats
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install bats
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bats
+
+      - name: Run tests
+        run: bats tests/
+
   # The required check (ruleset required-checks) that Dependabot auto-merge
   # waits for; see dev-docs docs/github.md.
   checks-passed:
     name: Checks passed
     if: always()
-    needs: [build, packer-validate]
+    needs: [build, packer-validate, bats]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
