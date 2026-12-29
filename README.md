@@ -31,7 +31,7 @@ Each build ends with `scripts/qcow2-to-fusion.sh`, which converts the disk to VM
 
 ## Instructions on Windows
 
-Install VMware Workstation, [packer][pai], [just][just] and git, for example with **winget**. Run the following in a Windows Terminal:
+Install VMware Workstation 17.6 or later, [packer][pai], [just][just] and git, for example with **winget**. Run the following in a Windows Terminal:
 
 ```powershell
 winget install Git.Git Casey.Just Hashicorp.Packer
@@ -60,7 +60,7 @@ Each recipe runs `scripts/build-vm.ps1`, which runs `packer init` and `packer bu
 
 ## Instructions on Linux
 
-Install VMware Workstation Pro, [packer][pai] and [just][just] (`vmrun` and `vmware` must end up on your `$PATH`; the Workstation installer normally puts them in `/usr/bin`).
+Install VMware Workstation Pro 17.6 or later, [packer][pai] and [just][just] (`vmrun` and `vmware` must end up on your `$PATH`; the Workstation installer normally puts them in `/usr/bin`).
 
 Then check out the repo and configure some defaults (VM and shared folder locations; the directories must exist).
 
@@ -98,7 +98,7 @@ updates, and a local policy turns off automatic updates. To patch the VM, run
 in the guest, then use Windows Update.
 
 Packer downloads the x64 English Evaluation ISO from Microsoft and verifies it
-against the SHA-256 pinned for that release. Use VMware Workstation 17.5 or
+against the SHA-256 pinned for that release. Use VMware Workstation 17.6 or
 later and a current Packer release. The Workstation installation must include
 the Windows VMware Tools ISO.
 

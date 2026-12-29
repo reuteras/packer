@@ -1,8 +1,8 @@
 packer {
   required_plugins {
     vmware = {
-      source  = "github.com/hashicorp/vmware"
-      version = "~> 1"
+      source  = "github.com/vmware/vmware"
+      version = "~> 2.1"
     }
   }
 }
