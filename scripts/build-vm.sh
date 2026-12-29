@@ -4,19 +4,37 @@
 #   ../scripts/build-vm.sh debian debian Debian_64-bit
 set -euo pipefail
 
-if [[ $# -lt 3 || $# -gt 4 || ( $# -eq 4 && "$4" != "--no-prompt-iso" ) ]]; then
-    echo "Usage: $0 <base> <conf> <vm_dir_name> [--no-prompt-iso]" >&2
+usage() {
+    echo "Usage: $0 <base> <conf> <vm_dir_name> [--variant <name>] [--no-prompt-iso]" >&2
     echo "  base:        variables-<base>.pkr.hcl" >&2
     echo "  conf:        folder and <conf>.pkr.hcl" >&2
     echo "  vm_dir_name: vm_name in the packer template" >&2
+    echo "  --variant: also use <conf>/<name>.pkrvars.hcl" >&2
     echo "  --no-prompt-iso: boot a Windows ISO copy without \"Press any key\"" >&2
     exit 1
-fi
+}
 
+[[ $# -ge 3 ]] || usage
 BASE="$1"
 CONF="$2"
 VM_DIR_NAME="$3"
-NO_PROMPT_ISO="${4:-}"
+shift 3
+VARIANT=""
+NO_PROMPT_ISO=""
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+    --variant)
+        [[ -n "${2:-}" ]] || usage
+        VARIANT="$2"
+        shift 2
+        ;;
+    --no-prompt-iso)
+        NO_PROMPT_ISO=1
+        shift
+        ;;
+    *) usage ;;
+    esac
+done
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=/dev/null
@@ -34,6 +52,9 @@ fi
 
 pushd "$CONF" > /dev/null
 VAR_FILES=(-var-file "../variables-$BASE.pkr.hcl")
+if [[ -n "$VARIANT" ]]; then
+    VAR_FILES+=(-var-file "$VARIANT.pkrvars.hcl")
+fi
 if [[ -n "$NO_PROMPT_ISO" ]]; then
     # shellcheck source=windows-iso.sh
     source "$SCRIPT_DIR/windows-iso.sh"
