@@ -152,40 +152,11 @@ To reuse a local copy of the same ISO, set `PKR_VAR_iso_url` to its absolute
 path. For a different ISO of the same release and edition, also set
 `PKR_VAR_iso_checksum` to its SHA-256 in `sha256:<64 hex digits>` format.
 
-## packerconfig.pkr.hcl
+## Windows for DFIR
 
-My *packerconfig.pkr.hcl* file contains the following.
-
-```yaml
-packer {
-  required_plugins {
-    digitalocean = {
-      version = ">= 1.0.0"
-      source  = "github.com/hashicorp/digitalocean"
-    }
-    vmware = {
-      source  = "github.com/hashicorp/vmware"
-      version = "~> 1"
-    }
-  }
-}
-```
-
-To install the dependencies I use the following command (update for your path) on macOS (arm64).
-
-```bash
-packer init -upgrade ~/.packer.d/.packerconfig.pkr.hcl
-```
+My Windows VMs for DFIR are built in a separate project, [dfirws](https://github.com/reuteras/dfirws).
 
 ## FAQ
-
-### Packer Build Error with VMware Workstation 16
-
-If you have problems building with Packer with VMware Workstation 16 read the blog [post][pbe]. In short the solution is to the following steps.
-
-- In Workstation go to Edit...Virtual Network Editor
-- Click Change Settings
-- Don’t change anything, just click OK
 
 ### Secure Boot blocks vmmon/vmnet on Linux
 
@@ -240,4 +211,3 @@ There will be bugs so please file a report when you find them.
 
   [pai]: https://www.packer.io/downloads
   [just]: https://github.com/casey/just
-  [pbe]: https://www.vgemba.net/vmware/Packer-Workstation-Error
