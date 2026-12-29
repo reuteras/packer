@@ -219,7 +219,9 @@ sudo systemctl start vmware
 
 ## ISO updates
 
-The ISO versions and checksums are pinned in the `variables-*.pkr.hcl` files. The *Update ISOs* workflow runs daily and opens a pull request when Debian (also used by Parrot), Kali or Ubuntu 24.04 has a new release. It checks the signature of the `SHA256SUMS` file with the keys in *bin/keys*. To do the same locally, run `bin/update-isos.sh debian`, `kali` or `ubuntu`. The Windows Server ISOs are updated by hand.
+The ISO versions and checksums are pinned in the `variables-*.pkr.hcl` files. The *Update ISOs* workflow runs daily and opens a pull request when Debian (also used by Parrot), Kali or Ubuntu 24.04 has a new release. It checks the signature of the `SHA256SUMS` file with the keys in *bin/keys*.
+
+To do the same locally, run `bin/update-isos.sh debian`, `kali` or `ubuntu`. The Windows Server ISOs are updated by hand.
 
 ## Bugs
 
