@@ -29,6 +29,13 @@ Available recipes (run `just --list` in a folder to see them):
 
 Each build ends with `scripts/qcow2-to-fusion.sh`, which converts the disk to VMDK, writes a `.vmx` and takes an `Installed` snapshot. `just install` moves the VM to `~/Virtual Machines.localized` and opens it in Fusion.
 
+The Arkime VM has the disk, memory and scripts for [Arkime](https://arkime.com/), but not Arkime itself, since the installer asks for an admin password and a MaxMind key. Start it in the VM with:
+
+```bash
+cd ~/remnux-tools
+make install-arkime
+```
+
 ## Instructions on Windows
 
 Install VMware Workstation, [packer][pai], [just][just] and git, for example with **winget**. Run the following in a Windows Terminal:
