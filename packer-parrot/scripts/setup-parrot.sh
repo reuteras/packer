@@ -46,3 +46,6 @@ apt-get update
 apt-get -y -o Dpkg::Options::=--force-confold dist-upgrade
 
 grep -qx 'ID=parrot' /etc/os-release
+
+# Remove downloaded packages to keep the VM small.
+apt-get clean

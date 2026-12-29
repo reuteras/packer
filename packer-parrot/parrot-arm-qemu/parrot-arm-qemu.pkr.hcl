@@ -84,10 +84,12 @@ source "qemu" "parrot" {
   ]
   boot_wait = "30s"
 
-  disk_size       = var.disk_size
-  disk_interface  = "virtio"
-  cdrom_interface = "scsi"
-  format          = "qcow2"
+  disk_size          = var.disk_size
+  disk_interface     = "virtio"
+  disk_discard       = "unmap"
+  disk_detect_zeroes = "unmap"
+  cdrom_interface    = "scsi"
+  format             = "qcow2"
 
   net_device = "virtio-net"
 
@@ -132,5 +134,12 @@ build {
 
   provisioner "shell" {
     script = "../../scripts/user-setup.sh"
+  }
+
+  provisioner "shell" {
+    execute_command = "echo '${var.ssh_password}' | {{ .Vars }} sudo -S -E bash '{{ .Path }}'"
+    scripts = [
+      "../../scripts/trim-disk.sh"
+    ]
   }
 }

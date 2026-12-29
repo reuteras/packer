@@ -95,10 +95,12 @@ source "qemu" "kali" {
   boot_wait         = "15s"
   boot_key_interval = "20ms"
 
-  disk_size       = var.disk_size
-  disk_interface  = "virtio"
-  cdrom_interface = "scsi"
-  format          = "qcow2"
+  disk_size          = var.disk_size
+  disk_interface     = "virtio"
+  disk_discard       = "unmap"
+  disk_detect_zeroes = "unmap"
+  cdrom_interface    = "scsi"
+  format             = "qcow2"
 
   net_device = "virtio-net"
 
@@ -167,6 +169,13 @@ build {
     scripts = [
       "../scripts/check-anacron.sh",
       "../scripts/cleanup.sh"
+    ]
+  }
+
+  provisioner "shell" {
+    execute_command = "echo '${var.ssh_password}' | {{ .Vars }} sudo -S -E bash '{{ .Path }}'"
+    scripts = [
+      "../../scripts/trim-disk.sh"
     ]
   }
 }
