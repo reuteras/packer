@@ -90,6 +90,15 @@ Each recipe runs `scripts/build-vm.sh`, which runs `packer init` and `packer bui
 
 See the [Parrot Linux build notes](packer-parrot/README.md) for the install method and guest credentials.
 
+## Build all Linux VMs
+
+Run `just build-all` in the top folder to build every Linux VM for your machine, one at a time. It goes on if a build fails and ends with a summary.
+
+- macOS builds the eight arm64 VMs. Move them to Fusion with `just install` in each folder.
+- Windows and Linux build the six amd64 VMs and skip those that already exist in the VM folder. To rebuild a VM, remove it first.
+
+Building all of them takes a long time and a lot of disk space. Windows Server is not included.
+
 ## Windows Server with IIS on VMware Workstation
 
 The `packer-windows-server` recipes build x64 Windows Server 2022 and 2025
