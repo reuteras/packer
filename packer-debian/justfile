@@ -19,7 +19,7 @@ build-malcolm-arm-qemu:
     packer build -timestamp-ui -force -var-file ../variables-debian-arm.pkr.hcl malcolm-arm-qemu.pkr.hcl
     ../../scripts/qcow2-to-fusion.sh Malcolm_Debian_64-bit Malcolm_Debian_64-bit 24576 6 arm-debian13-64
 
-# Build Arkime (full packet capture) on Debian 13 arm64
+# Build Debian 13 arm64 VM for Arkime (full packet capture); install Arkime in the VM afterwards
 [working-directory('arkime-arm-qemu')]
 build-arkime-arm-qemu:
     packer init arkime-arm-qemu.pkr.hcl
