@@ -8,6 +8,12 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 export CHECKPOINT_DISABLE="${CHECKPOINT_DISABLE:-1}"
 
+# The Windows Server template needs the VMware Tools ISO that Workstation
+# installs. Validation only checks that the file exists, so use an empty one.
+tools_iso="$(mktemp)"
+trap 'rm -f "$tools_iso"' EXIT
+export PKR_VAR_vmware_tools_iso="$tools_iso"
+
 # <template folder>:<base in variables-<base>.pkr.hcl>
 TARGETS=(
     packer-debian/debian:debian
