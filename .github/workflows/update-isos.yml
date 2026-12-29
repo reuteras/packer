@@ -1,0 +1,69 @@
+---
+name: Update ISOs
+
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+
+permissions: {} # yamllint disable-line rule:braces
+
+jobs:
+  update:
+    name: Update ${{ matrix.distro }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [debian, kali, ubuntu]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Update pinned ISO versions
+        env:
+          DISTRO: ${{ matrix.distro }}
+        run: |
+          set -o pipefail
+          bin/update-isos.sh "$DISTRO" | tee "$RUNNER_TEMP/summary.md"
+
+      - name: Open pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BOT_EMAIL: 41898599+github-actions[bot]@users.noreply.github.com
+          DISTRO: ${{ matrix.distro }}
+        run: |
+          if git diff --quiet; then
+            echo "The $DISTRO ISOs are up to date."
+            exit 0
+          fi
+          # The summary lines end with "`old` → `new`".
+          # shellcheck disable=SC2016
+          version=$(sed -nE '1s/.*`([^`]+)`$/\1/p' "$RUNNER_TEMP/summary.md")
+          branch="update-isos/${DISTRO}-${version}"
+          remote="https://x-access-token:${GH_TOKEN}@github.com"
+          remote="${remote}/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$remote" "$branch" \
+            >/dev/null; then
+            echo "Branch $branch already exists; skipping."
+            exit 0
+          fi
+          title="Update ${DISTRO^} ISOs to ${version}"
+          git config user.name "github-actions[bot]"
+          git config user.email "$BOT_EMAIL"
+          git switch -c "$branch"
+          git commit -am "$title"
+          git push "$remote" "HEAD:refs/heads/$branch"
+          {
+            cat "$RUNNER_TEMP/summary.md"
+            echo
+            echo "SHA256s are from the signed SHA256SUMS files." \
+              "Build a VM before merging."
+          } >"$RUNNER_TEMP/body.md"
+          gh pr create --base main --head "$branch" --title "$title" \
+            --body-file "$RUNNER_TEMP/body.md"
