@@ -14,7 +14,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 case "$(uname -s)" in
 Darwin)
     # The folders that bin/install.sh moves VMs to.
-    VM_DIRS=("$HOME/Documents/Virtual Machines.localized" "$HOME/Virtual Machines.localized")
+    INSTALL_DIRS=("$HOME/Documents/Virtual Machines.localized" "$HOME/Virtual Machines.localized")
     VMS=(
         packer-debian/build-debian-arm-qemu:debian-arm-qemu/Debian_64-bit
         packer-debian/build-arkime-arm-qemu:debian-arm-qemu/Arkime_Debian_64-bit
@@ -33,7 +33,7 @@ Linux)
         echo "VM directory $VM_DIR does not exist. Create it or edit defaults.sh." >&2
         exit 1
     fi
-    VM_DIRS=("$VM_DIR")
+    INSTALL_DIRS=("$VM_DIR")
     VMS=(
         packer-debian/build-debian:Debian_64-bit
         packer-kali/build-kali:Kali
@@ -52,7 +52,7 @@ esac
 # Print why VM folder $2 of recipe $1 needs no build; fail if it does.
 skip_reason() {
     local dir name="${2##*/}" output="${1%%/*}/$2"
-    for dir in "${VM_DIRS[@]}"; do
+    for dir in "${INSTALL_DIRS[@]}"; do
         if [[ -e "$dir/$name" ]]; then
             echo "$dir/$name exists"
             return 0
