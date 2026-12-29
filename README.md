@@ -212,6 +212,8 @@ The ISO versions and checksums are pinned in the `variables-*.pkr.hcl` files. Th
 
 To do the same locally, run `bin/update-isos.sh debian`, `kali` or `ubuntu`. The Windows Server ISOs are updated by hand.
 
+`bin/update-isos.sh` and `bin/update-sift.sh` have unit tests in *tests/*, run in CI with [bats](https://github.com/bats-core/bats-core). They stub `curl`, `gpg` and `gh`, and also check that the script can still read the pinned versions in the real files. They need GNU tools, so run them on Linux with `just test` or `bats tests/`.
+
 ## Bugs
 
 There will be bugs so please file a report when you find them.

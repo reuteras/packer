@@ -13,3 +13,8 @@ build-all:
 [windows]
 build-all:
     pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/build-all.ps1
+
+# Run the unit tests for the update scripts (needs bats and GNU tools)
+[linux]
+test:
+    bats tests/
