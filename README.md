@@ -94,8 +94,10 @@ See the [Parrot Linux build notes](packer-parrot/README.md) for the install meth
 
 Run `just build-all` in the top folder to build every Linux VM for your machine, one at a time. It goes on if a build fails and ends with a summary.
 
-- macOS builds the eight arm64 VMs. Move them to Fusion with `just install` in each folder.
-- Windows and Linux build the six amd64 VMs and skip those that already exist in the VM folder. To rebuild a VM, remove it first.
+- macOS builds the eight arm64 VMs. Move them to Fusion with `just install` in each folder. VMs that are already in the Fusion VM folder, or built but not yet installed, are skipped.
+- Windows and Linux build the six amd64 VMs and skip those that already exist in the VM folder.
+
+Run it again to build only the missing VMs. To rebuild a VM, remove its folder first or run its own recipe on macOS.
 
 Building all of them takes a long time and a lot of disk space. Windows Server is not included.
 
