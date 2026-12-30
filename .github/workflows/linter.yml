@@ -69,10 +69,27 @@ jobs:
         with:
           persist-credentials: false
 
+      # Not hashicorp/setup-packer: it ignores the result of its signature
+      # check. The hash comes from the signed SHA256SUMS, so Renovate only has
+      # to bump the version (renovate.json).
       - name: Install Packer
-        uses: hashicorp/setup-packer@ce93c3c08a6c2ff2275bf4b54ff0d9a75f6c9789 # v3.4.0
-        with:
-          version: "1.16.3"
+        env:
+          PACKER_VERSION: "1.16.3"
+        run: |
+          url="https://releases.hashicorp.com/packer/${PACKER_VERSION}"
+          sums="packer_${PACKER_VERSION}_SHA256SUMS"
+          zip="packer_${PACKER_VERSION}_linux_amd64.zip"
+          keyring="$RUNNER_TEMP/hashicorp.gpg"
+          gpg --batch --dearmor --output "$keyring" bin/keys/hashicorp.asc
+          mkdir "$RUNNER_TEMP/packer"
+          cd "$RUNNER_TEMP/packer"
+          for file in "$zip" "$sums" "$sums.sig"; do
+            curl -fsSL --proto '=https' --retry 3 -o "$file" "$url/$file"
+          done
+          gpgv --keyring "$keyring" "$sums.sig" "$sums"
+          sha256sum --check --strict --ignore-missing "$sums"
+          unzip -q "$zip" packer -d bin
+          echo "$PWD/bin" >> "$GITHUB_PATH"
 
       - name: Validate templates
         env:
